@@ -55,16 +55,17 @@ export default function Sidebar() {
     return () => window.removeEventListener('resize', checkScreen);
   }, []);
 
-  useEffect(() => {
-    // Auto-expand management menu if any sub-item is active
-    const managementItems = ['/boards', '/classes', '/subjects', '/reminder-days', '/approvals', '/settings'];
-    if (managementItems.includes(location.pathname)) {
-      setExpandedMenus(prev => ({
-        ...prev,
-        'Management': true
-      }));
-    }
-  }, [location.pathname]);
+useEffect(() => {
+  const teachersPaths = ['/teachers', '/questions-upload'];
+  const managementPaths = ['/boards', '/classes', '/subjects', '/reminder-days', '/approvals', '/settings'];
+
+  if (teachersPaths.includes(location.pathname)) {
+    setExpandedMenus(prev => ({ ...prev, Teachers: true }));
+  }
+  if (managementPaths.includes(location.pathname)) {
+    setExpandedMenus(prev => ({ ...prev, Management: true }));
+  }
+}, [location.pathname]);
 
   const toggleSubMenu = (menuKey) => {
     setExpandedMenus(prev => ({
@@ -73,53 +74,65 @@ export default function Sidebar() {
     }));
   };
 
-  const getMenuItems = () => {
-    const commonItems = [
-      { path: '/dashboard', label: 'Dashboard', icon: HomeIcon },
-    ];
+const getMenuItems = () => {
+  const commonItems = [
+    { path: '/dashboard', label: 'Dashboard', icon: HomeIcon },
+  ];
 
-    const adminItems = [
-      { path: '/students', label: 'Students', icon: UserGroupIcon },
-      { path: '/teachers', label: 'Teachers', icon: AcademicCapIcon },
-      { path: '/agents', label: 'Associate', icon: UserPlusIcon },
-      { path: '/transactions', label: 'Transactions', icon: DocumentTextIcon },
-    ];
+  // ✅ Admin + Super Admin dono ko ye items milenge
+  const adminItems = [
+    { path: '/students', label: 'Students', icon: UserGroupIcon },
+    { path: '/agents', label: 'Associate', icon: UserPlusIcon },
+    { path: '/transactions', label: 'Transactions', icon: DocumentTextIcon },
+  ];
 
-    const agentItems = [
-      { path: '/students', label: 'My Students', icon: UserGroupIcon },
-      { path: '/earnings', label: 'Earnings', icon: CurrencyDollarIcon },
-      { path: '/analytics', label: 'Analytics', icon: ChartBarIcon },
-    ];
+  // ✅ Teachers submenu — sirf admin + super_admin ke liye (commonItems/adminItems ke saath)
+  const teachersItems = [
+    { path: '/teachers', label: 'All Teachers', icon: AcademicCapIcon },
+    { path: '/questions-upload', label: 'Questions Upload', icon: DocumentTextIcon },
+  ];
 
-    const managementItems = [
-      { path: '/boards', label: 'Boards', icon: AcademicCapIcon },
-      { path: '/classes', label: 'Classes', icon: PresentationChartBarIcon },
-      { path: '/subjects', label: 'Subjects', icon: BookOpenIcon },
-      { path: '/reminder-days', label: 'Reminder Days', icon: CalendarDaysIcon },
-      { path: '/approvals', label: 'Approvals', icon: CheckBadgeIcon },
-      { path: '/settings', label: 'Settings', icon: Cog6ToothIcon },
-    ];
+  const agentItems = [
+    { path: '/students', label: 'My Students', icon: UserGroupIcon },
+    { path: '/earnings', label: 'Earnings', icon: CurrencyDollarIcon },
+    { path: '/analytics', label: 'Analytics', icon: ChartBarIcon },
+  ];
 
-    const subMenuItems = {
-      'Management': {
-        label: 'Management',
-        icon: Cog6ToothIcon,
-        items: managementItems
-      }
-    };
+  const managementItems = [
+    { path: '/boards', label: 'Boards', icon: AcademicCapIcon },
+    { path: '/classes', label: 'Classes', icon: PresentationChartBarIcon },
+    { path: '/subjects', label: 'Subjects', icon: BookOpenIcon },
+    { path: '/reminder-days', label: 'Reminder Days', icon: CalendarDaysIcon },
+    { path: '/approvals', label: 'Approvals', icon: CheckBadgeIcon },
+    { path: '/settings', label: 'Settings', icon: Cog6ToothIcon },
+  ];
 
-    let baseItems = [...commonItems];
-
-    if (userRole === 'admin' || userRole === 'super_admin') {
-      baseItems = [...baseItems, ...adminItems];
-      baseItems.push(subMenuItems.Management);
-    } 
-    else if (userRole === 'agent') {
-      baseItems = [...baseItems, ...agentItems];
-    }
-
-    return baseItems;
+  const subMenuItems = {
+    Teachers: {
+      label: 'Teachers',
+      icon: AcademicCapIcon,
+      items: teachersItems,
+    },
+    Management: {
+      label: 'Management',
+      icon: Cog6ToothIcon,
+      items: managementItems,
+    },
   };
+
+  let baseItems = [...commonItems];
+
+  if (userRole === 'admin' || userRole === 'super_admin') {
+    // ✅ Dono roles ke liye same items
+    baseItems = [...baseItems, ...adminItems];
+    baseItems.push(subMenuItems.Teachers);       // 👈 Teachers submenu (Questions Upload ke saath)
+    baseItems.push(subMenuItems.Management);
+  } else if (userRole === 'agent') {
+    baseItems = [...baseItems, ...agentItems];
+  }
+
+  return baseItems;
+};
 
   const menuItems = getMenuItems();
 

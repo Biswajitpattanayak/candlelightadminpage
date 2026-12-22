@@ -21,6 +21,8 @@ import Boards from './pages/classmanagment/Boards';
 import Classes from './pages/classmanagment/Classes';
 import Subjects from './pages/classmanagment/Subjects';
 
+import QuestionUpload from "./pages/teacher/QuestionUpload"
+
 function AppRoutes() {
   const { isAuthenticated, userRole, loading } = useContext(AuthContext);
 
@@ -69,6 +71,17 @@ function AppRoutes() {
             </ProtectedRoute>
           } 
         />
+
+        {/* ✅ Questions Upload Route */}
+<Route 
+  path="questions-upload" 
+  element={
+    <ProtectedRoute allowedRoles={['admin', 'super_admin']}>
+      <QuestionUpload />
+    </ProtectedRoute>
+  } 
+/>
+
         <Route 
           path="transactions" 
           element={

@@ -1039,3 +1039,148 @@ export const createInspiration = async (formData) => {
     throw new Error(errorMsg);
   }
 };
+
+
+
+// new ---------------------------
+
+export const allClassFetch = async (search = '') => {
+  try {
+    const token = localStorage.getItem('accessToken');
+    const response = await axios.get(`${API_URL}/class/?search=${search}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    return response;
+  } catch (error) {
+    console.error('API Error - allClassFetch:', error);
+    throw error;
+  }
+};
+
+export const getBoardsForUpload = async () => {
+  try {
+    const token = localStorage.getItem('accessToken');
+    const response = await axios.get(`${API_URL}/education-boards/`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    return response;
+  } catch (error) {
+    console.error('API Error - getBoardsForUpload:', error);
+    throw error;
+  }
+};
+
+export const getClassesByBoard = async (boardName) => {
+  try {
+    const token = localStorage.getItem('accessToken');
+    const response = await axios.get(
+      `${API_URL}/classes-by-board/?board_name=${boardName}`,
+      { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+    );
+    return response;
+  } catch (error) {
+    console.error('API Error - getClassesByBoard:', error);
+    throw error;
+  }
+};
+
+export const getSubjectsForUpload = async (boardName, className) => {
+  try {
+    const token = localStorage.getItem('accessToken');
+    const response = await axios.get(`${API_URL}/subjects/`, {
+      params: { board_name: boardName, class_name: className },
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    return response;
+  } catch (error) {
+    console.error('API Error - getSubjectsForUpload:', error);
+    throw error;
+  }
+};
+
+export const addChapter = async (subjectId, chapterName) => {
+  try {
+    const token = localStorage.getItem('accessToken');
+    const formData = new FormData();
+    formData.append('subject_id', subjectId);
+    formData.append('name', chapterName);
+    const response = await axios.post(`${API_URL}/add-chapter/`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response;
+  } catch (error) {
+    console.error('API Error - addChapter:', error);
+    throw error;
+  }
+};
+
+export const uploadQuestions = async ({ id, payload }) => {
+  try {
+    const token = localStorage.getItem('accessToken');
+    const response = await axios.post(
+      `${API_URL}/add_question/${id}/`,
+      payload,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return response;
+  } catch (error) {
+    console.error('API Error - uploadQuestions:', error);
+    throw error;
+  }
+};
+
+// ============================================================
+// 🆕 BULK UPLOAD (Web — File object direct)
+// ============================================================
+export const uploadBulkQuestions = async ({
+  id,
+  subject,
+  chapter_id,
+  file,
+}) => {
+  try {
+    const token = localStorage.getItem('accessToken');
+
+    const formData = new FormData();
+    formData.append('subject', String(subject));
+    formData.append('chapter_id', String(chapter_id));
+    // ✅ Web: File object direct append (RN-style {uri,name,type} nahi)
+    formData.append('file', file);
+
+    console.log('🚀 BULK UPLOAD →', {
+      id,
+      subject,
+      chapter_id,
+      file_name: file?.name,
+      file_size: file?.size,
+    });
+
+    const response = await axios.post(
+      `${API_URL}/uploadquestion/${id}/`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    console.log('✅ BULK UPLOAD RESPONSE:', response.data);
+    return response;
+  } catch (error) {
+    console.error(
+      '❌ BULK UPLOAD API ERROR:',
+      error.response?.data || error.message
+    );
+    throw error;
+  }
+};
